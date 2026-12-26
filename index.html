@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galeria de Álem</title>
+<style>
+  body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif}
+  header{padding:24px 16px 8px;text-align:center}
+  h1{margin:0;font-size:28px;letter-spacing:.02em}
+  p{color:#aaa;margin:6px 0 0}
+  .grid{columns:2;column-gap:10px;padding:16px}
+  @media(min-width:700px){.grid{columns:3}}
+  @media(min-width:1100px){.grid{columns:4}}
+  .grid img{width:100%;display:block;margin:0 0 10px;border-radius:10px;cursor:pointer;break-inside:avoid;background:#222}
+  #light{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:10}
+  #light img{max-width:96vw;max-height:92vh;border-radius:8px}
+  #light button{position:absolute;top:14px;right:14px;background:#222;color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Galeria de Álem</h1><p>Conheça as terras de Álem</p></header>
+<main class="grid" id="grid"></main>
+<div id="light"><button onclick="document.getElementById('light').style.display='none'">×</button><img id="big"></div>
+<script>
+async function load(){
+  const grid = document.getElementById('grid');
+  try{
+    const q = encodeURIComponent("'1nIArdANtoLt7Dvx2iobB1DQ5BMJASYqq' in parents and mimeType contains 'image/' and trashed=false");
+    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=200&key=AIzaSyAIDtfJl1fCZhgQFBLA5_mbk_gYvuo33dk`;
+    const data = await (await fetch(url)).json();
+    const ids = (data.files||[]).map(f=>f.id);
+    if(!ids.length) throw new Error("vazio");
+    grid.innerHTML = ids.map(id =>
+      `<img loading="lazy" src="https://drive.google.com/thumbnail?id=${id}&sz=w640" data-full="https://drive.google.com/thumbnail?id=${id}&sz=w1600" alt="">`
+    ).join("");
+  }catch(e){
+    grid.innerHTML = "<p>As imagens estão a caminho.</p>";
+  }
+  grid.querySelectorAll("img").forEach(img => img.onclick = () => {
+    document.getElementById('big').src = img.dataset.full;
+    document.getElementById('light').style.display = 'flex';
+  });
+}
+load();
+</script>
+</body>
+</html>
